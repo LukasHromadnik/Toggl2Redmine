@@ -28,11 +28,19 @@ final class TogglEntryTests: XCTestCase {
         XCTAssertEqual(entry.comment, "a] [b")
     }
 
+    func test_comment_extractsFromIssueTitleWithBrackets() {
+        let entry = TogglEntry.test(description: "#103117: [CDN] LIVE implementation")
+        XCTAssertEqual(entry.issueID, 103117)
+        XCTAssertNil(entry.comment)
+        XCTAssertTrue(entry.isValid)
+    }
+
     static var allTests = [
         ("test_isValid_isCaseInsensitive", test_isValid_isCaseInsensitive),
         ("test_comment_returnsNilWhenNoBrackets", test_comment_returnsNilWhenNoBrackets),
         ("test_comment_extractsTextFromBrackets", test_comment_extractsTextFromBrackets),
         ("test_comment_returnsEmptyStringForEmptyBrackets", test_comment_returnsEmptyStringForEmptyBrackets),
         ("test_comment_greedyMatchesMultipleBrackets", test_comment_greedyMatchesMultipleBrackets),
+        ("test_comment_extractsFromIssueTitleWithBrackets", test_comment_extractsFromIssueTitleWithBrackets),
     ]
 }
