@@ -23,16 +23,29 @@ final class TogglEntryTests: XCTestCase {
         XCTAssertEqual(entry.comment, "")
     }
 
-    func test_comment_greedyMatchesMultipleBrackets() {
+    func test_comment_matchesLastBrackets() {
         let entry = TogglEntry.test(description: "#1: Issue [a] [b]")
-        XCTAssertEqual(entry.comment, "a] [b")
+        XCTAssertEqual(entry.comment, "b")
     }
 
-    func test_comment_extractsFromIssueTitleWithBrackets() {
+    func test_comment_returnsNilWhenBracketsNotAtEnd() {
         let entry = TogglEntry.test(description: "#103117: [CDN] LIVE implementation")
         XCTAssertEqual(entry.issueID, 103117)
         XCTAssertNil(entry.comment)
         XCTAssertTrue(entry.isValid)
+    }
+
+    func test_comment_extractsCommentFromIssueTitleWithBrackets() {
+        let comment = UUID().uuidString
+        let entry = TogglEntry.test(description: "#103117: [CDN] LIVE implementation [\(comment)]")
+        XCTAssertEqual(entry.issueID, 103117)
+        XCTAssertEqual(entry.comment, comment)
+        XCTAssertTrue(entry.isValid)
+    }
+
+    func test_comment_ignoresTrailingWhitespace() {
+        let entry = TogglEntry.test(description: "#1: Issue [comment]  ")
+        XCTAssertEqual(entry.comment, "comment")
     }
 
     static var allTests = [
@@ -40,7 +53,9 @@ final class TogglEntryTests: XCTestCase {
         ("test_comment_returnsNilWhenNoBrackets", test_comment_returnsNilWhenNoBrackets),
         ("test_comment_extractsTextFromBrackets", test_comment_extractsTextFromBrackets),
         ("test_comment_returnsEmptyStringForEmptyBrackets", test_comment_returnsEmptyStringForEmptyBrackets),
-        ("test_comment_greedyMatchesMultipleBrackets", test_comment_greedyMatchesMultipleBrackets),
-        ("test_comment_extractsFromIssueTitleWithBrackets", test_comment_extractsFromIssueTitleWithBrackets),
+        ("test_comment_matchesLastBrackets", test_comment_matchesLastBrackets),
+        ("test_comment_returnsNilWhenBracketsNotAtEnd", test_comment_returnsNilWhenBracketsNotAtEnd),
+        ("test_comment_extractsCommentFromIssueTitleWithBrackets", test_comment_extractsCommentFromIssueTitleWithBrackets),
+        ("test_comment_ignoresTrailingWhitespace", test_comment_ignoresTrailingWhitespace),
     ]
 }

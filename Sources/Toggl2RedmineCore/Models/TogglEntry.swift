@@ -47,9 +47,10 @@ public extension TogglEntry {
     }
 
     var comment: String? {
-        let pattern = "\\[.*\\]"
+        let pattern = "\\[[^\\]]*\\]\\s*$"
         guard let range = description.range(of: pattern, options: .regularExpression) else { return nil }
-        return String(description[range].dropLast().dropFirst())
+        let match = description[range].drop(while: { $0 == "[" })
+        return String(match.prefix(while: { $0 != "]" }))
     }
 
     var isValid: Bool {
